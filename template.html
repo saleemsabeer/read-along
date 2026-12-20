@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TITLE__</title>
+<meta name="description" content="__DESC__">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Sans+Condensed:ital,wght@0,400;0,500;0,600;0,700;1,500&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Dark only. A sticky player on top; each recorded card is two panes, the notes beside the spoken words, stacked on phones. */
+  --bg:#0B0A1F; --panel:#141230; --rule:rgba(196,181,253,.2); --ink:#F5F3FF; --text:#D7DAF0; --muted:#9FA6C8;
+  --accent:#C4B5FD; --memo:#FDE68A; --trap:#FF6B81;
+  --display:'IBM Plex Sans Condensed','Arial Narrow',sans-serif; --body:'IBM Plex Sans','Helvetica Neue',Arial,sans-serif; --mono:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --barh:118px; --k:#C4B5FD; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:400 16px/1.6 var(--body)}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid #fff;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{position:relative;display:flex;align-items:flex-end;min-height:190px;padding:26px 16px 18px;background:radial-gradient(1100px 420px at 85% -20%,rgba(183,148,255,.42),transparent 62%),radial-gradient(900px 380px at 5% -10%,rgba(56,214,232,.26),transparent 60%),var(--bg)}
+.hero::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,10,31,.08) 0%,rgba(11,10,31,.5) 58%,var(--bg) 100%)}
+.hero > div{position:relative;width:100%;max-width:1180px;margin:0 auto}
+h1{margin:0;font:700 clamp(30px,5.2vw,46px)/1.04 var(--display);letter-spacing:-.4px;color:#fff;text-wrap:balance;text-shadow:0 2px 18px rgba(11,10,31,.9)}
+.sub{margin:6px 0 0;max-width:64ch;color:var(--ink);font-size:16px;line-height:1.45;text-shadow:0 1px 10px rgba(11,10,31,.95)}
+.facts{display:flex;flex-wrap:wrap;gap:6px;margin:11px 0 0;padding:0;list-style:none}
+.facts li{font:600 12.5px/1 var(--display);letter-spacing:.3px;padding:5px 8px;border-radius:5px;background:rgba(11,10,31,.78);border:1px solid var(--rule);color:var(--ink)}
+</style>
+<header class="hero">
+<div>
+<h1>__TITLE__</h1>
+<p class="sub">__SUB__</p>
+<ul class="facts">__FACTS__</ul>
+</div>
+</header>
+
+<style>
+.bar{position:sticky;top:0;z-index:20;background:rgba(13,12,36,.95);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1px solid var(--rule)}
+.bar .in{max-width:1180px;margin:0 auto;padding:8px 16px 9px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 12px;align-items:center}
+#pp{width:46px;height:46px;border-radius:50%;border:0;background:var(--accent);color:#16113A;font-size:17px;line-height:1;cursor:pointer;display:grid;place-items:center;box-shadow:0 0 22px -4px var(--accent)}
+.doms{display:flex;gap:6px;min-width:0;overflow-x:auto;scrollbar-width:none;padding:2px}
+.doms::-webkit-scrollbar{display:none}
+.dchip{flex:none;font:700 13.5px/1 var(--display);padding:7px 9px;border-radius:6px;border:1px solid color-mix(in srgb,var(--k) 60%,transparent);background:transparent;color:var(--k);cursor:pointer}
+.dchip[aria-current="true"]{background:var(--k);color:#0B0A1F}
+.ctl{display:flex;align-items:center;gap:10px}
+#rate{min-width:52px;padding:7px 8px;border-radius:6px;border:1px solid var(--rule);background:transparent;color:var(--ink);font:600 13px/1 var(--mono);cursor:pointer}
+.all{display:flex;align-items:center;gap:6px;font:600 13px/1 var(--display);color:var(--ink);white-space:nowrap;cursor:pointer}
+.all input{accent-color:var(--accent);width:16px;height:16px;margin:0}
+#what{grid-column:1/-1;margin:0;font:600 12.5px/1.2 var(--display);letter-spacing:.3px;color:var(--k);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.seekrow{grid-column:1/-1;display:flex;align-items:center;gap:10px}
+#seek{flex:1;min-width:0;accent-color:var(--accent);height:18px;margin:0}
+.time{font:500 12.5px/1 var(--mono);color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+#msg{grid-column:1/-1;margin:0;font:500 13px/1.35 var(--display);color:var(--memo)}
+#msg:empty{display:none}
+#now{grid-column:1/-1;display:none;margin:0;padding:5px 8px;border-radius:6px;background:color-mix(in srgb,var(--k) 22%,transparent);border:1px solid color-mix(in srgb,var(--k) 55%,transparent);font:500 13.5px/1.35 var(--display);color:var(--ink)}
+#now b{color:#fff}
+@media (max-width:699px){#now{display:block}.all span{display:none}}
+</style>
+<div class="bar" id="bar">
+<div class="in">
+<button id="pp" type="button" aria-label="Play">▶</button>
+<nav class="doms" aria-label="Sections">
+__CHIPS__
+</nav>
+<div class="ctl">
+<button id="rate" type="button" aria-label="Playback speed">1×</button>
+<label class="all" for="all"><input type="checkbox" id="all" checked><span>Play all</span></label>
+</div>
+<p id="what">__FIRSTLAB__</p>
+<div class="seekrow">
+<span class="time" id="tcur">0:00</span>
+<input type="range" id="seek" min="0" max="1000" value="0" step="1" aria-label="Position in this clip">
+<span class="time" id="tdur">__FIRSTDUR__</span>
+</div>
+<p id="msg" role="status"></p>
+<p id="now">The line being read shows here.</p>
+</div>
+</div>
+
+<style>
+main{max-width:1180px;margin:0 auto;padding:16px 16px 56px;display:flex;flex-direction:column;gap:40px}
+.legend{margin:0;font:500 13.5px/1.5 var(--display);color:var(--muted)}
+.legend b{color:#fff}
+.dom{scroll-margin-top:calc(var(--barh) + 10px)}
+.dh{display:flex;align-items:center;flex-wrap:wrap;gap:8px 10px;padding-bottom:9px;border-bottom:2px solid var(--k)}
+.pl{width:36px;height:36px;flex:none;border-radius:50%;border:1px solid var(--k);background:color-mix(in srgb,var(--k) 16%,transparent);color:var(--k);font-size:13px;line-height:1;cursor:pointer;display:grid;place-items:center}
+.pl.sm{width:28px;height:28px;font-size:10.5px}
+.dh h2{flex:1;min-width:11ch;margin:0;font:700 23px/1.12 var(--display);color:#fff;text-wrap:balance}
+.dh .w{font:700 16px/1 var(--display);color:var(--k);white-space:nowrap}
+.len{font:500 13px/1 var(--mono);color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.blk{display:flex;flex-direction:column;gap:8px;margin-top:16px;scroll-margin-top:calc(var(--barh) + 10px)}
+.bh2{display:flex;align-items:center;gap:8px}
+.bt{flex:1;min-width:0;font:600 12px/1.25 var(--display);letter-spacing:.9px;text-transform:uppercase;color:var(--muted)}
+.cols{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:18px;align-items:start}
+.sheet{position:sticky;top:calc(var(--barh) + 10px);max-height:calc(100vh - var(--barh) - 22px);overflow-y:auto;scrollbar-width:thin;scrollbar-color:rgba(196,181,253,.4) transparent;display:flex;flex-direction:column;gap:9px;padding:1px 6px 3px 1px}
+@media (max-width:699px){.cols{grid-template-columns:minmax(0,1fr)}.sheet{position:static;max-height:none;overflow:visible}}
+.more{margin-top:18px;display:flex;flex-direction:column;gap:8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;align-items:start}
+.tcard{display:flex;flex-direction:column;gap:6px;min-width:0}
+.eyebrow{margin:0;font:600 11.5px/1.2 var(--display);letter-spacing:.9px;text-transform:uppercase;color:var(--muted)}
+.c{display:flex;flex-direction:column;gap:4px;padding:9px 10px 10px;border:1px solid color-mix(in srgb,var(--k) 36%,transparent);border-top:4px solid var(--k);border-radius:8px;background:color-mix(in srgb,var(--k) 7%,#12102B);font-family:var(--display)}
+.h{display:flex;align-items:baseline;gap:7px;padding:1px 3px;border-radius:5px}
+.id{font:700 13px/18px var(--display);color:#0B0A1F;background:var(--k);border-radius:4px;padding:0 6px;white-space:nowrap}
+.t{flex:1;font-weight:700;font-size:15.5px;line-height:19px;color:#fff}
+.c .w{font-weight:700;font-size:14.5px;line-height:19px;color:var(--k);white-space:nowrap}
+.r{margin:0;padding:1px 3px;border-radius:5px;font-style:italic;font-weight:500;font-size:14.5px;line-height:19px;color:var(--k)}
+.c ul,.c ol{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:2px}
+.c li{padding:2px 4px 2px 17px;text-indent:-13px;border-radius:5px;font-size:14.5px;line-height:19.5px;color:#CBD0E6;overflow-wrap:anywhere}
+.c li::before{content:"▸ ";color:var(--k)}
+.c li.k::before{content:"◆ "}
+.c ol li{padding-left:5px;text-indent:0}
+.c ol li::before{content:none}
+.c b{color:#fff;font-weight:700}
+.x{margin:0;padding:2px 4px 2px 17px;text-indent:-13px;border-radius:5px;font-size:14.5px;line-height:19.5px;font-weight:600;color:var(--trap)}
+.m{font-family:var(--mono);font-size:12.5px;font-weight:600;overflow-wrap:anywhere}
+.c span[style]{white-space:normal!important}
+.hl{background:var(--memo);border-radius:3px;padding:0 3px;color:#111827;font-weight:700}
+.hl b,.hl .m{color:inherit}
+.y{color:#9197BA;font-style:italic}
+.other{margin:0;padding:5px 9px;border:1px dashed color-mix(in srgb,var(--k) 50%,transparent);border-radius:6px;font:500 13.5px/1.35 var(--display);color:var(--muted)}
+.rules .h + ol{margin-bottom:5px}
+[data-k]{transition:background-color .18s,box-shadow .18s}
+[data-k].has{cursor:pointer}
+[data-k].on{background:color-mix(in srgb,var(--k) 30%,transparent);box-shadow:0 0 0 1px var(--k),0 0 18px -4px var(--k)}
+.other.on{color:var(--ink)}
+.said{padding:14px 16px 8px;border:1px solid var(--rule);border-radius:10px;background:var(--panel)}
+.said h3{margin:0 0 9px;font:600 11.5px/1.2 var(--display);letter-spacing:.9px;text-transform:uppercase;color:var(--muted)}
+.said p{margin:0 0 11px;max-width:66ch;font-size:16.5px;line-height:1.62}
+.s{padding:1px 2px;border-radius:4px;cursor:pointer;-webkit-box-decoration-break:clone;box-decoration-break:clone;transition:background-color .15s,color .15s}
+.s.lab{font-family:var(--display);font-weight:700;color:var(--k)}
+.s:hover{background:rgba(255,255,255,.08)}
+.s.on{background:color-mix(in srgb,var(--k) 40%,transparent);color:#fff}
+.foot{margin:0;padding-top:12px;border-top:1px solid var(--rule);font:400 13.5px/1.5 var(--display);color:var(--muted);max-width:80ch}
+</style>
+<main>
+<p class="legend"><b>Bold</b> = key term · <span class="hl">yellow</span> = memorize · <span style="color:var(--trap);font-weight:700">✗ = trap</span> · <span class="y">gray = note</span></p>
+__SECTIONS__
+<p class="foot">__FOOT__</p>
+</main>
+
+<audio id="aud" preload="none"></audio>
+<script>
+(() => {
+  const C = __CLIPS__;
+  const SEC = __SECS__;
+  const RATES = [1, 1.15, 1.3, 1.5, 0.85];
+  const $ = s => document.querySelector(s);
+  const aud = $('#aud'), pp = $('#pp'), seek = $('#seek'), tcur = $('#tcur'), tdur = $('#tdur'), what = $('#what');
+  const rateBtn = $('#rate'), allBox = $('#all'), nowEl = $('#now'), msg = $('#msg'), bar = $('#bar');
+  const secs = SEC.map(s => document.getElementById(s.id));
+  const blocks = C.map(c => document.getElementById('blk-' + c.id));
+  const sents = blocks.map(b => [...b.querySelectorAll('.s')]);
+  const chips = [...document.querySelectorAll('.dchip')];
+  const firstOf = SEC.map((s, i) => C.findIndex(c => c.sec === i));
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let cur = -1, si = -1, rate = 1, pend = null, dragging = false, hold = 0;
+
+  const fmt = t => { t = Math.max(0, Math.floor(t)); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
+  const save = (k, v) => { try { localStorage.setItem('readalong-' + k, v); } catch (e) {} };
+  const load = k => { try { return localStorage.getItem('readalong-' + k); } catch (e) { return null; } };
+  const say = t => { msg.textContent = t || ''; fit(); };
+  function fit() { document.documentElement.style.setProperty('--barh', bar.offsetHeight + 'px'); }
+
+  // A clip is fetched once and played from memory, so jumping to any sentence works on every host.
+  const urls = [], asked = [];
+  async function fetchClip(ci) {
+    if (ci < 0 || ci >= C.length || urls[ci] || asked[ci]) return;
+    asked[ci] = true;
+    try {
+      const r = await fetch(C[ci].src);
+      if (r.ok) urls[ci] = URL.createObjectURL(new Blob([await r.arrayBuffer()], { type: 'audio/mpeg' }));
+      else asked[ci] = false;
+    } catch (e) { asked[ci] = false; }
+  }
+
+  function setRate(r) {
+    rate = r; aud.defaultPlaybackRate = r; aud.playbackRate = r;
+    rateBtn.textContent = String(r).replace(/^0/, '') + '×'; save('rate', r);
+  }
+  function unmark() {
+    if (cur < 0) return;
+    if (si >= 0) sents[cur][si].classList.remove('on');
+    secs[C[cur].sec].querySelectorAll('[data-k].on').forEach(e => e.classList.remove('on'));
+    si = -1;
+  }
+  function setSrc(ci) {
+    const u = urls[ci] || C[ci].src;
+    if (aud.getAttribute('src') === u) return;
+    aud.src = u; aud.defaultPlaybackRate = rate; aud.playbackRate = rate;
+  }
+  function select(ci) {
+    if (ci === cur) return setSrc(ci);
+    unmark(); cur = ci; pend = null;
+    setSrc(ci); fetchClip(ci); fetchClip(ci + 1);
+    const s = C[ci].sec;
+    chips.forEach((c, i) => c.setAttribute('aria-current', i === s ? 'true' : 'false'));
+    chips[s].scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    bar.style.setProperty('--k', SEC[s].k);
+    what.textContent = C[ci].lab;
+    tdur.textContent = fmt(C[ci].dur); tcur.textContent = '0:00'; seek.value = 0; say('');
+  }
+  function at(ci, t) {
+    const s = C[ci].s; let lo = 0, hi = s.length - 1;
+    while (lo < hi) { const m = (lo + hi + 1) >> 1; if (s[m][0] - 0.06 <= t) lo = m; else hi = m - 1; }
+    return lo;
+  }
+  function keepIn(el) {
+    const box = el.closest('.sheet');
+    if (!box || box.scrollHeight <= box.clientHeight + 2) return;
+    const b = box.getBoundingClientRect(), r = el.getBoundingClientRect();
+    if (r.top < b.top + 8 || r.bottom > b.bottom - 36) box.scrollTop += r.top - b.top - box.clientHeight * 0.3;
+  }
+  function follow(el) {
+    if (aud.paused || Date.now() < hold) return;
+    const r = el.getBoundingClientRect(), top = bar.offsetHeight + 14, bottom = innerHeight - 70;
+    if (r.top < top || r.bottom > bottom) {
+      scrollBy({ top: r.top - Math.max(top, innerHeight * 0.34), behavior: reduce ? 'auto' : 'smooth' });
+    }
+  }
+  function mark(i) {
+    if (i === si) return;
+    unmark(); si = i;
+    const el = sents[cur][i]; el.classList.add('on');
+    const tgt = secs[C[cur].sec].querySelector('[data-k="' + C[cur].s[i][1] + '"]');
+    if (tgt) { tgt.classList.add('on'); keepIn(tgt); nowEl.innerHTML = tgt.innerHTML; } else { nowEl.textContent = ''; }
+    fit(); follow(el);
+  }
+  function update() {
+    if (cur < 0) return;
+    const t = pend != null ? pend : (aud.currentTime || 0);
+    if (!dragging) seek.value = Math.round(t / C[cur].dur * 1000);
+    tcur.textContent = fmt(t);
+    mark(at(cur, t));
+  }
+  function loop() { if (aud.paused) return; update(); requestAnimationFrame(loop); }
+  function playNow() {
+    const p = aud.play();
+    if (p && p.catch) p.catch(() => { if (aud.paused) say('Press play to hear ' + C[cur].lab + '.'); });
+  }
+  function jump(t) {
+    setSrc(cur);
+    if (aud.readyState >= 1) { try { aud.currentTime = t; } catch (e) {} pend = null; } else { pend = t; }
+  }
+  function start(ci, i) {
+    select(ci); jump(C[ci].s[i][0] + 0.01); mark(i); say(''); playNow();
+  }
+
+  aud.addEventListener('loadedmetadata', () => { if (pend != null) { try { aud.currentTime = pend; } catch (e) {} pend = null; } });
+  aud.addEventListener('play', () => { pp.textContent = '❚❚'; pp.setAttribute('aria-label', 'Pause'); say(''); loop(); });
+  aud.addEventListener('pause', () => { pp.textContent = '▶'; pp.setAttribute('aria-label', 'Play'); });
+  aud.addEventListener('timeupdate', update);
+  aud.addEventListener('ended', () => {
+    if (allBox.checked && cur < C.length - 1) start(cur + 1, 0);
+    else say(cur === C.length - 1 ? 'That was the last card.' : 'End of this card. Press play on the next one when you are ready.');
+  });
+  aud.addEventListener('error', () => { if (cur >= 0) say('The audio for ' + C[cur].lab + ' did not load. Check your connection, then press play again.'); });
+
+  pp.addEventListener('click', () => {
+    if (cur < 0) return start(0, 0);
+    if (aud.ended) return start(cur, 0);
+    if (aud.paused) playNow(); else aud.pause();
+  });
+  chips.forEach((c, s) => c.addEventListener('click', () => {
+    const ci = firstOf[s], playing = !aud.paused;
+    if (ci >= 0) { if (playing) start(ci, 0); else { select(ci); mark(0); } }
+    hold = 0;
+    secs[s].scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+  }));
+  document.querySelectorAll('.pl').forEach(b => b.addEventListener('click', () => start(+b.dataset.c, 0)));
+  // A sheet line plays from the clip that owns its block; a line mentioned by another clip falls back to that one.
+  const owner = new Map();
+  C.forEach((c, ci) => {
+    sents[ci].forEach((el, i) => el.addEventListener('click', () => start(ci, i)));
+    const first = {};
+    c.s.forEach((x, i) => { if (!(x[1] in first)) first[x[1]] = i; });
+    Object.keys(first).forEach(k => {
+      const el = secs[c.sec].querySelector('[data-k="' + k + '"]');
+      if (!el) return;
+      const own = blocks[ci].contains(el);
+      if (!owner.has(el) || own) owner.set(el, [ci, first[k]]);
+    });
+  });
+  owner.forEach((v, el) => {
+    el.classList.add('has'); el.title = 'Play from here';
+    el.addEventListener('click', () => start(v[0], v[1]));
+  });
+  rateBtn.addEventListener('click', () => setRate(RATES[(RATES.indexOf(rate) + 1) % RATES.length]));
+  allBox.addEventListener('change', () => save('all', allBox.checked ? '1' : '0'));
+  seek.addEventListener('input', () => { dragging = true; if (cur < 0) select(0); tcur.textContent = fmt(seek.value / 1000 * C[cur].dur); });
+  seek.addEventListener('change', () => {
+    const t = seek.value / 1000 * C[cur].dur, was = !aud.paused;
+    jump(t); dragging = false; mark(at(cur, t));
+    if (was && aud.paused) playNow();
+  });
+  const pause = () => { hold = Date.now() + 4000; };
+  addEventListener('wheel', pause, { passive: true });
+  addEventListener('touchmove', pause, { passive: true });
+  addEventListener('resize', fit);
+  addEventListener('keydown', e => {
+    if (e.target.closest && e.target.closest('input,button,a,select,textarea,summary')) return;
+    if (e.code === 'Space') { e.preventDefault(); pp.click(); }
+    else if (cur >= 0 && e.key === 'ArrowRight') start(cur, Math.min(Math.max(si, 0) + 1, C[cur].s.length - 1));
+    else if (cur >= 0 && e.key === 'ArrowLeft') start(cur, Math.max(si - 1, 0));
+  });
+
+  function boot(data) {
+    const r = parseFloat(load('rate')); setRate(RATES.includes(r) ? r : 1);
+    if (load('all') === '0') allBox.checked = false;
+    fit(); fetchClip(0);
+    const ci = data && data.c ? C.findIndex(c => c.id === data.c) : -1;
+    if (ci >= 0) {
+      select(ci); const t = Math.min(Math.max(+data.t || 0, 0), C[ci].dur - 0.5);
+      pend = t; seek.value = Math.round(t / C[ci].dur * 1000); tcur.textContent = fmt(t); mark(at(ci, t));
+    }
+  }
+  boot({});
+})();
+</script>
+</body>
+</html>
