@@ -1,0 +1,6 @@
+__pycache__/
+site/
+narration/
+*.onnx
+voices-*.bin
+.DS_Store
