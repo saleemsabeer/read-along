@@ -2,6 +2,8 @@
 
 Study notes that read themselves to you. Press play and the line being read lights up. Tap any line and the audio jumps there.
 
+**Live demo:** https://read-along-henna.vercel.app
+
 ![A read-along page playing: the spoken sentence and its line in the notes are lit](docs/demo.gif)
 
 You write the notes in a small Markdown-like file, bring one audio clip per card (your own voice or any text-to-speech), and `readalong.py` times every sentence against the audio and builds a single static page.
@@ -27,7 +29,7 @@ python readalong.py build examples/cloud-security/notes.md --out site
 python -m http.server --directory site 8000   # then open http://localhost:8000
 ```
 
-The built sample is in [`docs/`](docs/), so turning on GitHub Pages for that folder gives you a live demo.
+The built sample is in [`docs/`](docs/). It's the same page that runs at https://read-along-henna.vercel.app, and GitHub Pages can host it too.
 
 ## The notes file
 
