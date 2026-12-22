@@ -33,7 +33,7 @@ The built sample is in [`docs/`](docs/), so turning on GitHub Pages for that fol
 
 ```markdown
 # Cloud security basics
-> A five-minute read-along. Press play and follow the lit line.
+> A short read-along. Press play and follow the lit line.
 
 ## [IAM] Identity and access
 
