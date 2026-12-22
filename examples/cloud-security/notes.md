@@ -1,5 +1,5 @@
 # Cloud security basics
-> A five-minute read-along. Press play and follow the lit line, or tap any line to jump there.
+> A short read-along. Press play and follow the lit line, or tap any line to jump there.
 
 ## [IAM] Identity and access
 
